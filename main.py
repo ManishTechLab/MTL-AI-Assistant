@@ -28,37 +28,78 @@ print("🧪 M.T.L. AI Assistant")
 print("Type 'exit' to quit.\n")
 
 
+def handle_local_command(command):
+    """Handle commands that don't require the AI API."""
+
+    # Exit
+    if command in {"exit", "quit", "bye", "goodbye"}:
+        return "exit"
+
+    # Time
+    time_keywords = {
+        "time",
+        "what time is it",
+        "what's the time",
+        "tell me the time",
+        "current time",
+        "what is the current time",
+    }
+
+    if command in time_keywords:
+        current_time = datetime.now().strftime("%I:%M %p")
+        return f"The current time is {current_time}."
+
+    # Date
+    date_keywords = {
+        "date",
+        "what is today's date",
+        "what's today's date",
+        "whats today's date",
+        "whats todays date",
+        "what is todays date",
+        "tell me the date",
+        "tell me today's date",
+        "tell me todays date",
+        "today's date",
+        "todays date",
+        "what date is it",
+        "what is the date today",
+        "whats the date today",
+    }
+
+    if command in date_keywords:
+        current_date = datetime.now().strftime("%A, %B %d, %Y")
+        return f"Today is {current_date}."
+
+    # Websites
+    websites = {
+        "youtube": "https://www.youtube.com",
+        "google": "https://www.google.com",
+        "github": "https://github.com",
+    }
+
+    for website_name, website_url in websites.items():
+        if website_name in command and any(
+            word in command for word in {"open", "launch", "visit", "take me", "go to"}
+        ):
+            webbrowser.open(website_url)
+            return f"Opening {website_name.title()}... 🌐"
+
+    return None
+
+
 while True:
     user_input = input("You: ")
     command = user_input.lower().strip()
 
-    if command == "exit":
+    local_response = handle_local_command(command)
+
+    if local_response == "exit":
         print("M.T.L.: Goodbye! 👋")
         break
 
-    # Time command
-    if command in {"time", "what time is it", "current time"}:
-        current_time = datetime.now().strftime("%I:%M %p")
-        print(f"M.T.L.: The current time is {current_time}.\n")
-        continue
-
-    # Date command
-    if command in {"date", "what is today's date", "what's today's date"}:
-        current_date = datetime.now().strftime("%A, %B %d, %Y")
-        print(f"M.T.L.: Today is {current_date}.\n")
-        continue
-
-    # Website commands
-    websites = {
-        "open youtube": "https://www.youtube.com",
-        "open google": "https://www.google.com",
-        "open github": "https://github.com",
-    }
-
-    if command in websites:
-        website = websites[command]
-        print(f"M.T.L.: Opening {command.replace('open ', '').title()}... 🌐\n")
-        webbrowser.open(website)
+    if local_response:
+        print(f"M.T.L.: {local_response}\n")
         continue
 
     # Add user message to AI memory
